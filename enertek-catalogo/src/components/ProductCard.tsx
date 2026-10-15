@@ -39,16 +39,12 @@ export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbr
       </button>
 
       <div className="tarjeta__cuerpo">
-        <div className="tarjeta__meta">
-          <span className="etiqueta">{p.categoria}</span>
-          <span className="etiqueta">{p.id}</span>
-        </div>
         <h3 className="tarjeta__nombre">
           <button type="button" className="tarjeta__nombre-btn" onClick={() => onAbrir(p.id)}>
             {p.nombre}
           </button>
         </h3>
-        {p.marca && <span className="tarjeta__marca">{p.marca}</span>}
+        <p className="tarjeta__sec">{[p.marca || p.categoria, `Cód. ${p.id}`].join(' · ')}</p>
         <span className={`tarjeta__disp ${disponible ? '' : 'tarjeta__disp--consultar'}`}>
           {disponible ? 'Disponible' : 'Consultar disponibilidad'}
         </span>
@@ -56,8 +52,13 @@ export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbr
 
       <div className="tarjeta__accion">
         {cantidad === 0 ? (
-          <button type="button" className="btn btn--oscuro btn--bloque" onClick={() => onAgregar(p)}>
-            Agregar a cotización
+          <button
+            type="button"
+            className="btn btn--primario btn--bloque"
+            aria-label={`Agregar ${p.nombre} a la cotización`}
+            onClick={() => onAgregar(p)}
+          >
+            Agregar<span className="btn__extra"> a cotización</span>
           </button>
         ) : (
           <div className="stepper" role="group" aria-label={`Cantidad de ${p.nombre}`}>

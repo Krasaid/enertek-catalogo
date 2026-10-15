@@ -1,12 +1,11 @@
 import { useMemo } from 'react'
 import type { Producto } from '../catalogo/CatalogoContext'
-import { CATEGORIAS, conectoresDe, conteoPorCategoria, marcasDe, normalizar } from '../catalogo/derivados'
+import { conectoresDe, marcasDe, normalizar } from '../catalogo/derivados'
 import { conectorVisible, type Filtros } from '../catalogo/filtros'
 
 interface Props {
   productos: Producto[]
   filtros: Filtros
-  onCategorias: (v: string[]) => void
   onMarcas: (v: string[]) => void
   onConectores: (v: string[]) => void
 }
@@ -25,29 +24,13 @@ function Chip({ activo, texto, conteo, onClick }: { activo: boolean; texto: stri
   )
 }
 
-/** Chips de Categoría, Marca y Conector. Los cambios se aplican al momento. */
-export function PanelFiltros({ productos, filtros, onCategorias, onMarcas, onConectores }: Props) {
-  const porCategoria = useMemo(() => conteoPorCategoria(productos), [productos])
+/** Chips de Marca y Conector (la categoría se elige en la barra de categorías). Se aplican al momento. */
+export function PanelFiltros({ productos, filtros, onMarcas, onConectores }: Props) {
   const marcas = useMemo(() => marcasDe(productos), [productos])
   const conectores = useMemo(() => conectoresDe(productos), [productos])
 
   return (
     <div className="filtros">
-      <section className="filtros__grupo" aria-labelledby="f-categoria">
-        <h3 id="f-categoria" className="etiqueta">Categoría</h3>
-        <div className="filtros__chips">
-          {CATEGORIAS.map((c) => (
-            <Chip
-              key={c.slug}
-              texto={c.nombre}
-              conteo={porCategoria[c.slug] ?? 0}
-              activo={filtros.categorias.includes(c.slug)}
-              onClick={() => onCategorias(alternar(filtros.categorias, c.slug))}
-            />
-          ))}
-        </div>
-      </section>
-
       {marcas.length > 0 && (
         <section className="filtros__grupo" aria-labelledby="f-marca">
           <h3 id="f-marca" className="etiqueta">Marca</h3>
