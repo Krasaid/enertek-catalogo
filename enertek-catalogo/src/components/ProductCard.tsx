@@ -7,9 +7,11 @@ interface Props {
   onAgregar: (p: Producto) => void
   onCambiar: (id: string, cantidad: number) => void
   onAbrir: (id: string) => void
+  /** Imagen above-the-fold: se carga sin lazy y con prioridad alta. */
+  prioridad?: boolean
 }
 
-export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbrir }: Props) {
+export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbrir, prioridad = false }: Props) {
   const disponible = p.disponibilidad === 'disponible'
 
   return (
@@ -21,7 +23,15 @@ export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbr
         aria-label={`Ver detalle de ${p.nombre}`}
       >
         {p.imagen ? (
-          <img src={p.imagen} alt={p.nombre} loading="lazy" width={400} height={400} />
+          <img
+            src={p.imagen}
+            alt={p.nombre}
+            loading={prioridad ? 'eager' : 'lazy'}
+            fetchPriority={prioridad ? 'high' : 'auto'}
+            decoding="async"
+            width={400}
+            height={400}
+          />
         ) : (
           <span className="tarjeta__vacio">{p.marca || p.categoria}</span>
         )}

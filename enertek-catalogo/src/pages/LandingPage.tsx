@@ -65,6 +65,7 @@ export function LandingPage() {
             onAgregar={agregar}
             onCambiar={cambiarCantidad}
             onAbrir={abrirDetalle}
+            prioridad
           />
         </section>
       )}
