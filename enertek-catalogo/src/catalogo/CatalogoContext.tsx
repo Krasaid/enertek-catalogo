@@ -22,6 +22,8 @@ type Estado = 'cargando' | 'listo' | 'error'
 interface Valor {
   productos: Producto[]
   estado: Estado
+  /** true si falló la actualización y se muestra la última caché guardada */
+  desactualizado: boolean
   reintentar: () => void
 }
 
@@ -91,13 +93,17 @@ const Contexto = createContext<Valor | null>(null)
 export function CatalogoProvider({ children }: { children: ReactNode }) {
   const [productos, setProductos] = useState<Producto[]>(() => leerCache()?.productos ?? [])
   const [estado, setEstado] = useState<Estado>(() => (leerCache() ? 'listo' : 'cargando'))
+  const [desactualizado, setDesactualizado] = useState(false)
 
   const aplicar = useCallback((lista: Producto[] | null) => {
     if (lista) {
       setProductos(lista)
       setEstado('listo')
+      setDesactualizado(false)
     } else {
-      setEstado(leerCache() ? 'listo' : 'error') // con caché vieja, mejor mostrarla que fallar
+      const hayCache = leerCache() !== null
+      setEstado(hayCache ? 'listo' : 'error') // con caché vieja, mejor mostrarla que fallar
+      setDesactualizado(hayCache)
     }
   }, [])
 
@@ -113,7 +119,7 @@ export function CatalogoProvider({ children }: { children: ReactNode }) {
   }, [aplicar])
 
   return (
-    <Contexto.Provider value={{ productos, estado, reintentar }}>
+    <Contexto.Provider value={{ productos, estado, desactualizado, reintentar }}>
       {children}
     </Contexto.Provider>
   )

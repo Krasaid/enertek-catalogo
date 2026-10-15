@@ -34,3 +34,9 @@ export function urlWhatsApp(mensaje: string, numero: string = WHATSAPP_NUMERO): 
 export function urlChatVacio(numero: string = WHATSAPP_NUMERO): string {
   return `https://wa.me/${numero}`
 }
+
+/** Texto para consultar un producto que no aparece en el catálogo. */
+export function mensajeBusqueda(q: string): string {
+  const texto = q.trim()
+  return texto ? `Hola, busco: ${texto}` : 'Hola, quiero consultar por un producto.'
+}

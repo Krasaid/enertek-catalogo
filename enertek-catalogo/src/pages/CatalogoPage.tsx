@@ -9,11 +9,13 @@ import { Capa } from '../components/Capa'
 import { CajaBusqueda } from '../components/CajaBusqueda'
 import { PanelFiltros } from '../components/PanelFiltros'
 import { ProductCard } from '../components/ProductCard'
+import { TarjetaEsqueleto } from '../components/TarjetaEsqueleto'
+import { mensajeBusqueda, urlWhatsApp } from '../cotizacion/mensaje'
 
 const POR_PAGINA = 24
 
 export function CatalogoPage() {
-  const { productos, estado, reintentar } = useCatalogo()
+  const { productos, estado, desactualizado, reintentar } = useCatalogo()
   const { agregar, cambiarCantidad, cantidadDe } = useCotizacion()
   const { filtros, activos, setQ, setCategorias, setMarcas, setConectores, limpiar } = useFiltrosCatalogo()
   const modo = useModoPantalla()
@@ -40,14 +42,26 @@ export function CatalogoPage() {
     setVisibles(POR_PAGINA)
   }
 
+  const limpiarTodo = () => {
+    setReinicio((r) => r + 1)
+    limpiar()
+  }
+
   const resultado = useMemo(() => filtrarProductos(productos, filtros), [productos, filtros])
 
-  if (estado === 'cargando') return <p>Cargando…</p>
+  if (estado === 'cargando')
+    return (
+      <div className="grilla" aria-busy="true" aria-label="Cargando catálogo">
+        {Array.from({ length: 8 }, (_, i) => (
+          <TarjetaEsqueleto key={i} />
+        ))}
+      </div>
+    )
   if (estado === 'error')
     return (
-      <div>
-        <p>No pudimos cargar el catálogo.</p>
-        <button className="btn btn--oscuro" onClick={reintentar}>Reintentar</button>
+      <div className="catalogo__vacio" role="alert">
+        <p>No pudimos cargar el catálogo. Revisa tu conexión e inténtalo de nuevo.</p>
+        <button type="button" className="btn btn--oscuro" onClick={reintentar}>Reintentar</button>
       </div>
     )
 
@@ -90,21 +104,45 @@ export function CatalogoPage() {
           <button
             type="button"
             className="btn btn--secundario"
-            onClick={() => {
-              setReinicio((r) => r + 1)
-              limpiar()
-            }}
+            onClick={limpiarTodo}
           >
             Limpiar filtros
           </button>
         )}
       </div>
 
+      {desactualizado && (
+        <div className="aviso-red" role="status">
+          <p>No pudimos actualizar el catálogo. Mostramos la última versión guardada.</p>
+          <button type="button" className="btn btn--secundario" onClick={reintentar}>Reintentar</button>
+        </div>
+      )}
+
       {modo === 'tablet' && <div className="filtros-fila">{panel}</div>}
 
       <div className={conLateral ? 'catalogo__cuerpo catalogo__cuerpo--lateral' : 'catalogo__cuerpo'}>
         {conLateral && <aside className="filtros-lateral" aria-label="Filtros">{panel}</aside>}
         <div>
+          {resultado.length === 0 && (
+            <div className="catalogo__vacio">
+              <p>No encontramos productos con esos filtros. Escríbenos y lo buscamos por ti.</p>
+              <div className="catalogo__vacio-acciones">
+                <a
+                  className="btn btn--oscuro"
+                  href={urlWhatsApp(mensajeBusqueda(filtros.q))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Escribir por WhatsApp
+                </a>
+                {activos && (
+                  <button type="button" className="btn btn--secundario" onClick={limpiarTodo}>
+                    Limpiar filtros
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           <div className="grilla">
             {mostrados.map((p) => (
               <ProductCard
