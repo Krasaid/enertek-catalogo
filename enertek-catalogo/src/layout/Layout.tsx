@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { HORARIO, UBICACION, WHATSAPP_NUMERO } from '../config'
+import { reiniciarScrollGuardado } from '../components/pilaCapas'
 import { useCotizacion } from '../cotizacion/CotizacionContext'
 
 const TITULOS: Record<string, string> = {
@@ -25,7 +26,10 @@ export function Layout() {
     document.querySelector('meta[name="description"]')?.setAttribute('content', descripcion)
     const destino = hash ? document.getElementById(hash.slice(1)) : null
     if (destino) destino.scrollIntoView()
-    else window.scrollTo(0, 0)
+    else {
+      reiniciarScrollGuardado()
+      window.scrollTo(0, 0)
+    }
   }, [pathname, hash])
 
   // Anuncio accesible cuando sube el total de la cotización
@@ -37,6 +41,12 @@ export function Layout() {
   }
 
   const cerrarMenu = () => setMenuAbierto(false)
+  // Desde otra ruta, el enlace navega a /#ancla y el efecto de arriba hace el scroll;
+  // si ya estamos en la landing, el hash puede no cambiar, así que se hace aquí
+  const irAAncla = (id: string) => {
+    cerrarMenu()
+    if (pathname === '/') document.getElementById(id)?.scrollIntoView()
+  }
   const hayBarra = totalItems > 0
 
   return (
@@ -52,8 +62,8 @@ export function Layout() {
             aria-label="Principal"
           >
             <NavLink to="/catalogo" onClick={cerrarMenu}>Catálogo</NavLink>
-            <Link to="/#categorias" onClick={cerrarMenu}>Categorías</Link>
-            <Link to="/#marcas" onClick={cerrarMenu}>Marcas</Link>
+            <Link to="/#categorias" onClick={() => irAAncla('categorias')}>Categorías</Link>
+            <Link to="/#marcas" onClick={() => irAAncla('marcas')}>Marcas</Link>
             <a href="#contacto" onClick={cerrarMenu}>Contacto</a>
           </nav>
 
