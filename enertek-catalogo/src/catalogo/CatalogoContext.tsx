@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { collection, getDocs, query, where } from 'firebase/firestore'
+import { collection, getDocs, query, where } from 'firebase/firestore/lite'
 import { db } from '../firebase'
 
 export interface Producto {
@@ -73,34 +73,47 @@ function guardarCache(productos: Producto[]) {
   }
 }
 
+/** Descarga el catálogo; null si falla. Guarda la caché. */
+async function descargar(): Promise<Producto[] | null> {
+  try {
+    // La regla exige activo == true: sin este filtro Firestore rechaza la consulta
+    const snap = await getDocs(query(collection(db, 'catalogo_publico'), where('activo', '==', true)))
+    const lista = ordenar(snap.docs.map((d) => normalizar(d.id, d.data())))
+    guardarCache(lista)
+    return lista
+  } catch {
+    return null
+  }
+}
+
 const Contexto = createContext<Valor | null>(null)
 
 export function CatalogoProvider({ children }: { children: ReactNode }) {
   const [productos, setProductos] = useState<Producto[]>(() => leerCache()?.productos ?? [])
   const [estado, setEstado] = useState<Estado>(() => (leerCache() ? 'listo' : 'cargando'))
 
-  const cargar = useCallback(async (forzar: boolean) => {
-    const cache = leerCache()
-    if (!forzar && cache && Date.now() - cache.guardado < TTL_MS) return
-    if (!cache) setEstado('cargando')
-    try {
-      // La regla exige activo == true: sin este filtro Firestore rechaza la consulta
-      const snap = await getDocs(query(collection(db, 'catalogo_publico'), where('activo', '==', true)))
-      const lista = ordenar(snap.docs.map((d) => normalizar(d.id, d.data())))
-      guardarCache(lista)
+  const aplicar = useCallback((lista: Producto[] | null) => {
+    if (lista) {
       setProductos(lista)
       setEstado('listo')
-    } catch {
-      setEstado(cache ? 'listo' : 'error') // con caché vieja, mejor mostrarla que fallar
+    } else {
+      setEstado(leerCache() ? 'listo' : 'error') // con caché vieja, mejor mostrarla que fallar
     }
   }, [])
 
   useEffect(() => {
-    cargar(false)
-  }, [cargar])
+    const cache = leerCache()
+    if (cache && Date.now() - cache.guardado < TTL_MS) return
+    descargar().then(aplicar)
+  }, [aplicar])
+
+  const reintentar = useCallback(() => {
+    if (!leerCache()) setEstado('cargando')
+    descargar().then(aplicar)
+  }, [aplicar])
 
   return (
-    <Contexto.Provider value={{ productos, estado, reintentar: () => cargar(true) }}>
+    <Contexto.Provider value={{ productos, estado, reintentar }}>
       {children}
     </Contexto.Provider>
   )
