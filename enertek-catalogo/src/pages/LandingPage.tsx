@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useCatalogo } from '../catalogo/CatalogoContext'
 import { CATEGORIAS, conteoPorCategoria, destacadoPrincipal, marcasDe } from '../catalogo/derivados'
 import { ProductCard } from '../components/ProductCard'
+import { VistaPreviaCatalogo } from '../components/VistaPreviaCatalogo'
+import { useAbrirDetalle } from '../hooks/useAbrirDetalle'
 import { useCotizacion } from '../cotizacion/CotizacionContext'
 import { mensajeBusqueda, urlWhatsApp } from '../cotizacion/mensaje'
 
@@ -12,7 +14,7 @@ export function LandingPage() {
   const { productos, estado } = useCatalogo()
   const { agregar, cambiarCantidad, cantidadDe, totalItems, abrirDrawer } = useCotizacion()
 
-  const navigate = useNavigate()
+  const abrirDetalle = useAbrirDetalle()
   const porCategoria = useMemo(() => conteoPorCategoria(productos), [productos])
   const marcas = useMemo(() => marcasDe(productos), [productos])
   const destacado = useMemo(() => destacadoPrincipal(productos), [productos])
@@ -24,6 +26,7 @@ export function LandingPage() {
   }
 
   return (
+    <>
     <div className={`bento${destacado ? '' : ' bento--sin-destacado'}`}>
       <section className="bloque bento__mensaje" aria-labelledby="titulo-inicio">
         <span className="etiqueta">01 · Mensaje</span>
@@ -61,7 +64,7 @@ export function LandingPage() {
             cantidad={cantidadDe(destacado.id)}
             onAgregar={agregar}
             onCambiar={cambiarCantidad}
-            onAbrir={(id) => navigate(`/catalogo?p=${encodeURIComponent(id)}`, { state: { detalle: true } })}
+            onAbrir={abrirDetalle}
           />
         </section>
       )}
@@ -94,5 +97,7 @@ export function LandingPage() {
         </ul>
       </section>
     </div>
+    <VistaPreviaCatalogo />
+    </>
   )
 }

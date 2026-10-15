@@ -321,3 +321,5 @@ a.btn--oscuro { color: #fff; }
   .bento__confianza { grid-column: 1 / -1; }
   .bento--sin-destacado .bento__mensaje, .bento--sin-destacado .bento__categorias { grid-column: 1 / -1; grid-row: auto; }
 }
+
+.vista-previa { display: flex; flex-direction: column; gap: 16px; margin-top: 40px; }
