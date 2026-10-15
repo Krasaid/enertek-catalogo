@@ -7,9 +7,11 @@ interface Props {
   onAgregar: (p: Producto) => void
   onCambiar: (id: string, cantidad: number) => void
   onAbrir: (id: string) => void
+  /** Imagen above-the-fold: se carga sin lazy y con prioridad alta. */
+  prioridad?: boolean
 }
 
-export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbrir }: Props) {
+export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbrir, prioridad = false }: Props) {
   const disponible = p.disponibilidad === 'disponible'
 
   return (
@@ -21,9 +23,17 @@ export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbr
         aria-label={`Ver detalle de ${p.nombre}`}
       >
         {p.imagen ? (
-          <img src={p.imagen} alt={p.nombre} loading="lazy" width={400} height={400} />
+          <img
+            src={p.imagen}
+            alt={p.nombre}
+            loading={prioridad ? 'eager' : 'lazy'}
+            fetchPriority={prioridad ? 'high' : 'auto'}
+            decoding="async"
+            width={400}
+            height={400}
+          />
         ) : (
-          <span className="tarjeta__vacio">ENERTEK</span>
+          <span className="tarjeta__vacio">{p.marca || p.categoria}</span>
         )}
         {p.destacado && <Badge>Destacado</Badge>}
       </button>
@@ -33,7 +43,11 @@ export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbr
           <span className="etiqueta">{p.categoria}</span>
           <span className="etiqueta">{p.id}</span>
         </div>
-        <h3 className="tarjeta__nombre">{p.nombre}</h3>
+        <h3 className="tarjeta__nombre">
+          <button type="button" className="tarjeta__nombre-btn" onClick={() => onAbrir(p.id)}>
+            {p.nombre}
+          </button>
+        </h3>
         {p.marca && <span className="tarjeta__marca">{p.marca}</span>}
         <span className={`tarjeta__disp ${disponible ? '' : 'tarjeta__disp--consultar'}`}>
           {disponible ? 'Disponible' : 'Consultar disponibilidad'}
