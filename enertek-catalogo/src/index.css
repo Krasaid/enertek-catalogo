@@ -323,3 +323,12 @@ a.btn--oscuro { color: #fff; }
 }
 
 .vista-previa { display: flex; flex-direction: column; gap: 16px; margin-top: 40px; }
+
+/* Pie, 404 y error */
+.pie-sitio__fila { display: grid; gap: 16px; padding-top: 32px; padding-bottom: 32px; }
+.pie-sitio__fila p { margin: 4px 0 0; font-weight: 700; }
+.pie-sitio__fila a { color: var(--text); min-height: 44px; display: inline-flex; align-items: center; }
+@media (min-width: 640px) { .pie-sitio__fila { grid-template-columns: repeat(3, 1fr); } }
+.pagina-error { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 520px; }
+.pagina-error h1 { margin: 0; }
+.pagina-error p { margin: 0; color: var(--muted); }

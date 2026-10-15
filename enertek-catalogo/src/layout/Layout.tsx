@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { HORARIO, UBICACION, WHATSAPP_NUMERO } from '../config'
 import { useCotizacion } from '../cotizacion/CotizacionContext'
 
 const TITULOS: Record<string, string> = {
@@ -89,7 +90,20 @@ export function Layout() {
       )}
 
       <footer id="contacto" className="pie-sitio">
-        <div className="contenedor" />
+        <div className="contenedor pie-sitio__fila">
+          <div>
+            <span className="etiqueta">WhatsApp</span>
+            <p><a href={`https://wa.me/${WHATSAPP_NUMERO}`} target="_blank" rel="noopener noreferrer">Escríbenos</a></p>
+          </div>
+          <div>
+            <span className="etiqueta">Horario</span>
+            <p>{HORARIO}</p>
+          </div>
+          <div>
+            <span className="etiqueta">Ubicación</span>
+            <p>{UBICACION}</p>
+          </div>
+        </div>
       </footer>
     </>
   )
