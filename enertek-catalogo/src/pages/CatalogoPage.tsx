@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 import { useCatalogo } from '../catalogo/CatalogoContext'
 import { filtrarProductos } from '../catalogo/filtros'
 import { useCotizacion } from '../cotizacion/CotizacionContext'
 import { useFiltrosCatalogo } from '../hooks/useFiltrosCatalogo'
+import { useModoPantalla } from '../hooks/useModoPantalla'
+import { Capa } from '../components/Capa'
 import { CajaBusqueda } from '../components/CajaBusqueda'
+import { PanelFiltros } from '../components/PanelFiltros'
 import { ProductCard } from '../components/ProductCard'
 
 const POR_PAGINA = 24
@@ -12,7 +15,11 @@ const POR_PAGINA = 24
 export function CatalogoPage() {
   const { productos, estado, reintentar } = useCatalogo()
   const { agregar, cambiarCantidad, cantidadDe } = useCotizacion()
-  const { filtros, activos, setQ, limpiar } = useFiltrosCatalogo()
+  const { filtros, activos, setQ, setCategorias, setMarcas, setConectores, limpiar } = useFiltrosCatalogo()
+  const modo = useModoPantalla()
+  const [hojaAbierta, setHojaAbierta] = useState(false)
+  const [lateralAbierto, setLateralAbierto] = useState(true)
+  const cerrarHoja = useCallback(() => setHojaAbierta(false), [])
 
   // El buscador se remonta cuando la URL cambia desde fuera (botón atrás, "Limpiar filtros")
   const location = useLocation()
@@ -45,14 +52,40 @@ export function CatalogoPage() {
     )
 
   const mostrados = resultado.slice(0, visibles)
+  const nFiltros = filtros.categorias.length + filtros.marcas.length + filtros.conectores.length
+  const textoConteo = `${resultado.length} ${resultado.length === 1 ? 'producto' : 'productos'}`
+  const conLateral = modo === 'escritorio' && lateralAbierto
+
+  const panel = (
+    <PanelFiltros
+      productos={productos}
+      filtros={filtros}
+      onCategorias={setCategorias}
+      onMarcas={setMarcas}
+      onConectores={setConectores}
+    />
+  )
 
   return (
     <div className="catalogo">
       <div className="catalogo__barra">
         <CajaBusqueda key={reinicio} inicial={filtros.q} onBuscar={setQ} />
-        <p className="catalogo__conteo" aria-live="polite">
-          {resultado.length} {resultado.length === 1 ? 'producto' : 'productos'}
-        </p>
+        <p className="catalogo__conteo" aria-live="polite">{textoConteo}</p>
+        {modo === 'movil' && (
+          <button type="button" className="btn btn--secundario" onClick={() => setHojaAbierta(true)}>
+            Filtrar ({nFiltros})
+          </button>
+        )}
+        {modo === 'escritorio' && (
+          <button
+            type="button"
+            className="btn btn--secundario"
+            aria-expanded={lateralAbierto}
+            onClick={() => setLateralAbierto((v) => !v)}
+          >
+            {lateralAbierto ? 'Ocultar filtros' : 'Mostrar filtros'}
+          </button>
+        )}
         {activos && (
           <button
             type="button"
@@ -67,25 +100,47 @@ export function CatalogoPage() {
         )}
       </div>
 
-      <div className="grilla">
-        {mostrados.map((p) => (
-          <ProductCard
-            key={p.id}
-            producto={p}
-            cantidad={cantidadDe(p.id)}
-            onAgregar={agregar}
-            onCambiar={cambiarCantidad}
-            onAbrir={(id) => console.log('abrir detalle', id)}
-          />
-        ))}
+      {modo === 'tablet' && <div className="filtros-fila">{panel}</div>}
+
+      <div className={conLateral ? 'catalogo__cuerpo catalogo__cuerpo--lateral' : 'catalogo__cuerpo'}>
+        {conLateral && <aside className="filtros-lateral" aria-label="Filtros">{panel}</aside>}
+        <div>
+          <div className="grilla">
+            {mostrados.map((p) => (
+              <ProductCard
+                key={p.id}
+                producto={p}
+                cantidad={cantidadDe(p.id)}
+                onAgregar={agregar}
+                onCambiar={cambiarCantidad}
+                onAbrir={(id) => console.log('abrir detalle', id)}
+              />
+            ))}
+          </div>
+
+          {resultado.length > mostrados.length && (
+            <div className="catalogo__mas">
+              <button type="button" className="btn btn--secundario" onClick={() => setVisibles((v) => v + POR_PAGINA)}>
+                Cargar más
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {resultado.length > mostrados.length && (
-        <div className="catalogo__mas">
-          <button type="button" className="btn btn--secundario" onClick={() => setVisibles((v) => v + POR_PAGINA)}>
-            Cargar más
-          </button>
-        </div>
+      {hojaAbierta && modo === 'movil' && (
+        <Capa
+          titulo="Filtros"
+          variante="hoja"
+          onCerrar={cerrarHoja}
+          pie={
+            <button type="button" className="btn btn--oscuro btn--bloque" onClick={cerrarHoja}>
+              Ver {textoConteo}
+            </button>
+          }
+        >
+          {panel}
+        </Capa>
       )}
     </div>
   )

@@ -34,6 +34,13 @@ export function escribirFiltros(params: URLSearchParams, f: Filtros): URLSearchP
   return nuevo
 }
 
+const CON_CONECTOR = new Set(['cargadores', 'cables'])
+
+/** El filtro de conector solo aplica si todas las categorías elegidas son Cargadores y/o Cables. */
+export function conectorVisible(categorias: string[]): boolean {
+  return categorias.length > 0 && categorias.every((c) => CON_CONECTOR.has(c))
+}
+
 export const hayFiltros = (f: Filtros) =>
   f.categorias.length + f.marcas.length + f.conectores.length > 0 || f.q.trim() !== ''
 

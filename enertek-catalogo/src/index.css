@@ -190,3 +190,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: absolute; right: 0; top: 0; width: 44px; height: 44px; border: 0;
   background: transparent; font-size: 22px; line-height: 1;
 }
+
+/* Filtros */
+.filtros { display: flex; flex-direction: column; gap: 16px; }
+.filtros__grupo { display: flex; flex-direction: column; gap: 8px; }
+.filtros__grupo h3 { margin: 0; }
+.filtros__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--surface);
+  border: 1px solid var(--line); border-bottom: 3px solid var(--line); font-weight: 700; white-space: nowrap;
+}
+.chip--activo { border-bottom-color: var(--red); }
+.chip__conteo { color: var(--muted); font-weight: 500; margin-left: 4px; }
+.filtros-fila { overflow-x: auto; }
+.filtros-fila .filtros { flex-direction: row; gap: 24px; width: max-content; }
+.filtros-fila .filtros__chips { flex-wrap: nowrap; }
+.catalogo__cuerpo > div { min-width: 0; }
+.catalogo__cuerpo--lateral { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+.filtros-lateral { position: sticky; top: 80px; max-height: calc(100dvh - 96px); overflow-y: auto; }
+
+/* Capa modal (bottom sheet y modal de detalle) */
+.capa { position: fixed; inset: 0; z-index: 100; }
+.capa__fondo { position: absolute; inset: 0; background: rgba(11, 11, 11, .5); }
+.capa__panel { position: absolute; background: var(--bg); display: flex; flex-direction: column; }
+.capa--hoja .capa__panel {
+  left: 0; right: 0; bottom: 0; max-height: 85dvh; border-radius: var(--r-tile) var(--r-tile) 0 0;
+  border: 1px solid var(--line); border-bottom: 0; animation: drawer-sube .2s ease-out;
+}
+.capa__cabecera { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); flex: none; }
+.capa__titulo { margin: 0; font-size: 20px; font-weight: 800; }
+.capa__titulo:focus { outline: none; }
+.capa__cuerpo { flex: 1; overflow-y: auto; padding: 16px; }
+.capa__pie { flex: none; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+@media (prefers-reduced-motion: reduce) { .capa__panel { animation: none !important; } }
