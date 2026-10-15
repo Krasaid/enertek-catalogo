@@ -14,6 +14,9 @@ export const CATEGORIAS: readonly Categoria[] = [
   { slug: 'hogar-y-varios', nombre: 'Hogar y varios' },
 ]
 
+/** Mínimo de marcas para mostrar el bloque (y el enlace) de Marcas en la landing. */
+export const MIN_MARCAS = 3
+
 export interface ConConteo {
   nombre: string
   conteo: number

@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { HORARIO, UBICACION, WHATSAPP_NUMERO } from '../config'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { useCatalogo } from '../catalogo/CatalogoContext'
+import { MIN_MARCAS, conteoPorCategoria, marcasDe } from '../catalogo/derivados'
+import { HORARIO, UBICACION, WHATSAPP_NUMERO, WHATSAPP_REAL } from '../config'
 import { reiniciarScrollGuardado } from '../components/pilaCapas'
 import { useCotizacion } from '../cotizacion/CotizacionContext'
+import { desplazarA } from '../lib/scroll'
 
 const TITULOS: Record<string, string> = {
   '/': 'Enertek · Catálogo de productos',
@@ -16,16 +19,21 @@ const DESCRIPCIONES: Record<string, string> = {
 
 export function Layout() {
   const { totalItems, abrirDrawer, drawerAbierto } = useCotizacion()
+  const { productos } = useCatalogo()
   const { pathname, hash } = useLocation()
   const [menuAbierto, setMenuAbierto] = useState(false)
+
+  // Solo hay enlace a un ancla si la landing tiene ese bloque
+  const hayCategorias = useMemo(() => Object.keys(conteoPorCategoria(productos)).length > 0, [productos])
+  const hayMarcas = useMemo(() => marcasDe(productos).length >= MIN_MARCAS, [productos])
+  const hayContacto = Boolean(HORARIO || UBICACION || WHATSAPP_REAL)
 
   // Scroll arriba al cambiar de ruta (o al ancla si hay #hash) y título por ruta
   useEffect(() => {
     document.title = TITULOS[pathname] ?? 'No encontrado · Enertek'
     const descripcion = DESCRIPCIONES[pathname] ?? DESCRIPCIONES['/']
     document.querySelector('meta[name="description"]')?.setAttribute('content', descripcion)
-    const destino = hash ? document.getElementById(hash.slice(1)) : null
-    if (destino) destino.scrollIntoView()
+    if (hash && document.getElementById(hash.slice(1))) desplazarA(hash.slice(1))
     else {
       reiniciarScrollGuardado()
       window.scrollTo(0, 0)
@@ -45,7 +53,7 @@ export function Layout() {
   // si ya estamos en la landing, el hash puede no cambiar, así que se hace aquí
   const irAAncla = (id: string) => {
     cerrarMenu()
-    if (pathname === '/') document.getElementById(id)?.scrollIntoView()
+    if (pathname === '/') desplazarA(id)
   }
   const hayBarra = totalItems > 0
 
@@ -61,23 +69,23 @@ export function Layout() {
             className={`cabecera__nav${menuAbierto ? ' cabecera__nav--abierto' : ''}`}
             aria-label="Principal"
           >
-            <NavLink to="/catalogo" onClick={cerrarMenu}>Catálogo</NavLink>
-            <Link to="/#categorias" onClick={() => irAAncla('categorias')}>Categorías</Link>
-            <Link to="/#marcas" onClick={() => irAAncla('marcas')}>Marcas</Link>
-            <a href="#contacto" onClick={cerrarMenu}>Contacto</a>
+            <Link to="/#catalogo" onClick={() => irAAncla('catalogo')}>Catálogo</Link>
+            {hayCategorias && <Link to="/#categorias" onClick={() => irAAncla('categorias')}>Categorías</Link>}
+            {hayMarcas && <Link to="/#marcas" onClick={() => irAAncla('marcas')}>Marcas</Link>}
+            {hayContacto && <a href="#contacto" onClick={cerrarMenu}>Contacto</a>}
           </nav>
 
           <div className="cabecera__acciones">
             <button
               type="button"
               id="boton-cotizar"
-              className="btn btn--oscuro"
+              className="btn btn--secundario cabecera__cotizar"
               onClick={() => {
                 cerrarMenu()
                 abrirDrawer()
               }}
             >
-              Cotizar (<span className={totalItems > 0 ? 'contador contador--activo-claro' : 'contador'}>{totalItems}</span>)
+              Cotizar (<span className={totalItems > 0 ? 'contador contador--activo' : 'contador'}>{totalItems}</span>)
             </button>
             <button
               type="button"
@@ -97,30 +105,40 @@ export function Layout() {
       </main>
 
       <p className="solo-lectores" role="status" aria-live="polite">
-        {anuncios > 0 ? `Agregado a la cotización${anuncios % 2 ? '' : ' '}` : ''}
+        {anuncios > 0 ? `Agregado a la cotización${anuncios % 2 ? '' : ' '}` : ''}
       </p>
 
       {hayBarra && !drawerAbierto && (
-        <button type="button" className="barra-cotizacion" onClick={abrirDrawer}>
-          <span>Cotización (<span className="contador contador--activo-claro">{totalItems}</span>)</span>
-          <span className="barra-cotizacion__enviar">Enviar</span>
-        </button>
+        <div className="barra-cotizacion">
+          <span>Cotización (<span className="contador contador--activo">{totalItems}</span>)</span>
+          <button type="button" className="btn btn--primario" onClick={abrirDrawer}>Ver cotización</button>
+        </div>
       )}
 
       <footer id="contacto" className="pie-sitio">
         <div className="contenedor pie-sitio__fila">
           <div>
-            <span className="etiqueta">WhatsApp</span>
-            <p><a href={`https://wa.me/${WHATSAPP_NUMERO}`} target="_blank" rel="noopener noreferrer">Escríbenos</a></p>
+            <span className="etiqueta">Enertek</span>
+            <p>Catálogo de productos</p>
           </div>
-          <div>
-            <span className="etiqueta">Horario</span>
-            <p>{HORARIO}</p>
-          </div>
-          <div>
-            <span className="etiqueta">Ubicación</span>
-            <p>{UBICACION}</p>
-          </div>
+          {WHATSAPP_REAL && (
+            <div>
+              <span className="etiqueta">WhatsApp</span>
+              <p><a href={`https://wa.me/${WHATSAPP_NUMERO}`} target="_blank" rel="noopener noreferrer">Escríbenos</a></p>
+            </div>
+          )}
+          {HORARIO && (
+            <div>
+              <span className="etiqueta">Horario</span>
+              <p>{HORARIO}</p>
+            </div>
+          )}
+          {UBICACION && (
+            <div>
+              <span className="etiqueta">Ubicación</span>
+              <p>{UBICACION}</p>
+            </div>
+          )}
         </div>
       </footer>
     </>
