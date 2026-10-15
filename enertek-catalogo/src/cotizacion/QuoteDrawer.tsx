@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCatalogo } from '../catalogo/CatalogoContext'
 import { useCotizacion } from './CotizacionContext'
+import { useCapaConHistorial } from '../hooks/useCapaConHistorial'
 import { MAX_URL, construirMensaje, urlChatVacio, urlWhatsApp } from './mensaje'
 
 const FOCUSABLES = 'button:not([disabled]), textarea, input, a[href], [tabindex]:not([tabindex="-1"])'
@@ -40,6 +41,8 @@ function Panel() {
   const { productos, estado } = useCatalogo()
   const navigate = useNavigate()
 
+  useCapaConHistorial(true, cerrarDrawer)
+
   const panelRef = useRef<HTMLDivElement>(null)
   const tituloRef = useRef<HTMLHeadingElement>(null)
   const [confirmandoVaciar, setConfirmandoVaciar] = useState(false)
@@ -56,7 +59,9 @@ function Panel() {
     tituloRef.current?.focus()
     return () => {
       document.body.style.overflow = overflow
+      // Si el botón que abrió el drawer ya no existe, el foco cae en "Cotizar" del header
       if (abridor?.isConnected) abridor.focus()
+      else document.getElementById('boton-cotizar')?.focus()
     }
   }, [])
 
@@ -127,7 +132,7 @@ function Panel() {
               className="btn btn--oscuro"
               onClick={() => {
                 cerrarDrawer()
-                navigate('/catalogo')
+                navigate('/catalogo', { replace: true })
               }}
             >
               Ver catálogo
