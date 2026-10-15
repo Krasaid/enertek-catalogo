@@ -152,3 +152,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .aviso__acciones { display: flex; gap: 8px; }
 .aviso__acciones .btn { flex: 1; }
 .aviso__estado { color: var(--muted); font-size: 14px; min-height: 21px; }
+
+/* Layout */
+.cabecera { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); }
+.cabecera__fila { display: flex; align-items: center; gap: 16px; min-height: 64px; position: relative; }
+.cabecera__logo { font-weight: 800; letter-spacing: .14em; color: var(--text); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.cabecera__nav { display: none; }
+.cabecera__nav a { color: var(--text); text-decoration: none; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
+.cabecera__nav a.active { text-decoration: underline; text-underline-offset: 6px; }
+.cabecera__nav--abierto {
+  display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0;
+  background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px 16px;
+}
+.cabecera__acciones { margin-left: auto; display: flex; gap: 8px; }
+@media (min-width: 768px) {
+  .cabecera__nav, .cabecera__nav--abierto {
+    display: flex; flex-direction: row; position: static; border: 0; padding: 0; background: none; gap: 20px; margin-left: 24px;
+  }
+  .cabecera__menu { display: none; }
+}
+.contador--activo-claro { color: #FF8A80; }
+.principal { padding-top: 24px; padding-bottom: 48px; }
+.pie-sitio { border-top: 1px solid var(--line); }

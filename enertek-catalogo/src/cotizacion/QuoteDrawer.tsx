@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useCatalogo } from '../catalogo/CatalogoContext'
 import { useCotizacion } from './CotizacionContext'
 import { MAX_URL, construirMensaje, urlChatVacio, urlWhatsApp } from './mensaje'
@@ -37,6 +38,7 @@ function Panel() {
     cambiarCantidad, quitar, vaciar, setNombreCliente, setNotas, cerrarDrawer,
   } = useCotizacion()
   const { productos, estado } = useCatalogo()
+  const navigate = useNavigate()
 
   const panelRef = useRef<HTMLDivElement>(null)
   const tituloRef = useRef<HTMLHeadingElement>(null)
@@ -120,7 +122,14 @@ function Panel() {
         {items.length === 0 ? (
           <div className="drawer__vacio">
             <p>Aún no hay productos. Agrégalos desde el catálogo.</p>
-            <button type="button" className="btn btn--oscuro" onClick={cerrarDrawer}>
+            <button
+              type="button"
+              className="btn btn--oscuro"
+              onClick={() => {
+                cerrarDrawer()
+                navigate('/catalogo')
+              }}
+            >
               Ver catálogo
             </button>
           </div>

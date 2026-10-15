@@ -1,0 +1,76 @@
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useCotizacion } from '../cotizacion/CotizacionContext'
+
+const TITULOS: Record<string, string> = {
+  '/': 'Enertek · Catálogo de productos',
+  '/catalogo': 'Catálogo · Enertek',
+}
+
+export function Layout() {
+  const { totalItems, abrirDrawer } = useCotizacion()
+  const { pathname, hash } = useLocation()
+  const [menuAbierto, setMenuAbierto] = useState(false)
+
+  // Scroll arriba al cambiar de ruta (o al ancla si hay #hash) y título por ruta
+  useEffect(() => {
+    document.title = TITULOS[pathname] ?? 'No encontrado · Enertek'
+    const destino = hash ? document.getElementById(hash.slice(1)) : null
+    if (destino) destino.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
+
+  const cerrarMenu = () => setMenuAbierto(false)
+
+  return (
+    <>
+      <header className="cabecera">
+        <div className="contenedor cabecera__fila">
+          <Link to="/" className="cabecera__logo" onClick={cerrarMenu}>ENERTEK</Link>
+
+          <nav
+            id="menu-principal"
+            className={`cabecera__nav${menuAbierto ? ' cabecera__nav--abierto' : ''}`}
+            aria-label="Principal"
+          >
+            <NavLink to="/catalogo" onClick={cerrarMenu}>Catálogo</NavLink>
+            <Link to="/#categorias" onClick={cerrarMenu}>Categorías</Link>
+            <Link to="/#marcas" onClick={cerrarMenu}>Marcas</Link>
+            <a href="#contacto" onClick={cerrarMenu}>Contacto</a>
+          </nav>
+
+          <div className="cabecera__acciones">
+            <button
+              type="button"
+              id="boton-cotizar"
+              className="btn btn--oscuro"
+              onClick={() => {
+                cerrarMenu()
+                abrirDrawer()
+              }}
+            >
+              Cotizar (<span className={totalItems > 0 ? 'contador contador--activo-claro' : 'contador'}>{totalItems}</span>)
+            </button>
+            <button
+              type="button"
+              className="btn btn--secundario cabecera__menu"
+              aria-expanded={menuAbierto}
+              aria-controls="menu-principal"
+              onClick={() => setMenuAbierto((v) => !v)}
+            >
+              Menú
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="contenedor principal">
+        <Outlet />
+      </main>
+
+      <footer id="contacto" className="pie-sitio">
+        <div className="contenedor" />
+      </footer>
+    </>
+  )
+}
