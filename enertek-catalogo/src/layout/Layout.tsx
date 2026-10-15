@@ -8,7 +8,7 @@ const TITULOS: Record<string, string> = {
 }
 
 export function Layout() {
-  const { totalItems, abrirDrawer } = useCotizacion()
+  const { totalItems, abrirDrawer, drawerAbierto } = useCotizacion()
   const { pathname, hash } = useLocation()
   const [menuAbierto, setMenuAbierto] = useState(false)
 
@@ -20,7 +20,16 @@ export function Layout() {
     else window.scrollTo(0, 0)
   }, [pathname, hash])
 
+  // Anuncio accesible cuando sube el total de la cotización
+  const [totalVisto, setTotalVisto] = useState(totalItems)
+  const [anuncios, setAnuncios] = useState(0)
+  if (totalItems !== totalVisto) {
+    setTotalVisto(totalItems)
+    if (totalItems > totalVisto) setAnuncios((n) => n + 1)
+  }
+
   const cerrarMenu = () => setMenuAbierto(false)
+  const hayBarra = totalItems > 0
 
   return (
     <>
@@ -64,9 +73,20 @@ export function Layout() {
         </div>
       </header>
 
-      <main className="contenedor principal">
+      <main className={`contenedor principal${hayBarra ? ' principal--con-barra' : ''}`}>
         <Outlet />
       </main>
+
+      <p className="solo-lectores" role="status" aria-live="polite">
+        {anuncios > 0 ? `Agregado a la cotización${anuncios % 2 ? '' : ' '}` : ''}
+      </p>
+
+      {hayBarra && !drawerAbierto && (
+        <button type="button" className="barra-cotizacion" onClick={abrirDrawer}>
+          <span>Cotización (<span className="contador contador--activo-claro">{totalItems}</span>)</span>
+          <span className="barra-cotizacion__enviar">Enviar</span>
+        </button>
+      )}
 
       <footer id="contacto" className="pie-sitio">
         <div className="contenedor" />
