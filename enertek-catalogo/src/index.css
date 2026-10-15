@@ -245,3 +245,29 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: var(--muted); font-size: 14px;
 }
 .aviso-red p { margin: 0; }
+
+/* Modal de detalle: pantalla completa en celular, centrado desde 768 px */
+.capa--modal .capa__panel { inset: 0; }
+@media (min-width: 768px) {
+  .capa--modal .capa__panel {
+    inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+    width: min(860px, calc(100vw - 48px)); max-height: calc(100dvh - 48px);
+    border: 1px solid var(--line); border-radius: var(--r-tile);
+  }
+}
+.detalle { display: grid; gap: 16px; }
+@media (min-width: 768px) { .detalle { grid-template-columns: 1fr 1fr; gap: 24px; } }
+.detalle__foto { position: relative; aspect-ratio: 1 / 1; background: var(--line); border-radius: var(--r-card); overflow: hidden; }
+.detalle__foto img { width: 100%; height: 100%; object-fit: cover; }
+.detalle__foto .badge { position: absolute; top: 12px; left: 12px; }
+.detalle__miniaturas { display: flex; gap: 8px; margin-top: 8px; }
+.detalle__mini { width: 64px; height: 64px; padding: 0; border: 2px solid var(--line); border-radius: var(--r-btn); overflow: hidden; background: var(--surface); }
+.detalle__mini img { width: 100%; height: 100%; object-fit: cover; }
+.detalle__mini--activa { border-color: var(--text); }
+.detalle__datos { display: flex; flex-direction: column; gap: 12px; }
+.detalle__lista { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.detalle__lista dd { margin: 0; font-weight: 700; }
+.detalle__vacio { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 24px 0; }
+.detalle__vacio p { margin: 0; font-weight: 700; }
+.tarjeta__nombre-btn { all: unset; cursor: pointer; display: block; }
+.tarjeta__nombre-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }

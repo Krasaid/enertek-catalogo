@@ -33,7 +33,11 @@ export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbr
           <span className="etiqueta">{p.categoria}</span>
           <span className="etiqueta">{p.id}</span>
         </div>
-        <h3 className="tarjeta__nombre">{p.nombre}</h3>
+        <h3 className="tarjeta__nombre">
+          <button type="button" className="tarjeta__nombre-btn" onClick={() => onAbrir(p.id)}>
+            {p.nombre}
+          </button>
+        </h3>
         {p.marca && <span className="tarjeta__marca">{p.marca}</span>}
         <span className={`tarjeta__disp ${disponible ? '' : 'tarjeta__disp--consultar'}`}>
           {disponible ? 'Disponible' : 'Consultar disponibilidad'}

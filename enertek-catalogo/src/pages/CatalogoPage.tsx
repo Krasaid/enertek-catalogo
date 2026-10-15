@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useLocation, useNavigationType } from 'react-router-dom'
+import { useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom'
 import { useCatalogo } from '../catalogo/CatalogoContext'
 import { filtrarProductos } from '../catalogo/filtros'
 import { useCotizacion } from '../cotizacion/CotizacionContext'
@@ -7,6 +7,7 @@ import { useFiltrosCatalogo } from '../hooks/useFiltrosCatalogo'
 import { useModoPantalla } from '../hooks/useModoPantalla'
 import { Capa } from '../components/Capa'
 import { CajaBusqueda } from '../components/CajaBusqueda'
+import { DetalleProducto } from '../components/DetalleProducto'
 import { PanelFiltros } from '../components/PanelFiltros'
 import { ProductCard } from '../components/ProductCard'
 import { TarjetaEsqueleto } from '../components/TarjetaEsqueleto'
@@ -19,12 +20,35 @@ export function CatalogoPage() {
   const { agregar, cambiarCantidad, cantidadDe } = useCotizacion()
   const { filtros, activos, setQ, setCategorias, setMarcas, setConectores, limpiar } = useFiltrosCatalogo()
   const modo = useModoPantalla()
+
+  // Detalle de producto en la URL (?p=ID): el botón atrás lo cierra de forma natural
+  const location = useLocation()
+  const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const idDetalle = params.get('p')
+  const abrirDetalle = (id: string) => {
+    const nuevo = new URLSearchParams(params)
+    nuevo.set('p', id)
+    setParams(nuevo, { state: { detalle: true } })
+  }
+  const cerrarDetalle = useCallback(() => {
+    // Si el detalle se abrió desde el catálogo, se retrocede; si se entró directo, se quita `p` sin salir del sitio
+    if (location.state?.detalle) navigate(-1)
+    else
+      setParams(
+        (actual) => {
+          const nuevo = new URLSearchParams(actual)
+          nuevo.delete('p')
+          return nuevo
+        },
+        { replace: true },
+      )
+  }, [location.state, navigate, setParams])
   const [hojaAbierta, setHojaAbierta] = useState(false)
   const [lateralAbierto, setLateralAbierto] = useState(true)
   const cerrarHoja = useCallback(() => setHojaAbierta(false), [])
 
   // El buscador se remonta cuando la URL cambia desde fuera (botón atrás, "Limpiar filtros")
-  const location = useLocation()
   const tipoNavegacion = useNavigationType()
   const [claveVista, setClaveVista] = useState(location.key)
   const [reinicio, setReinicio] = useState(0)
@@ -66,6 +90,7 @@ export function CatalogoPage() {
     )
 
   const mostrados = resultado.slice(0, visibles)
+  const productoDetalle = idDetalle === null ? null : (productos.find((p) => p.id === idDetalle) ?? null)
   const nFiltros = filtros.categorias.length + filtros.marcas.length + filtros.conectores.length
   const textoConteo = `${resultado.length} ${resultado.length === 1 ? 'producto' : 'productos'}`
   const conLateral = modo === 'escritorio' && lateralAbierto
@@ -151,7 +176,7 @@ export function CatalogoPage() {
                 cantidad={cantidadDe(p.id)}
                 onAgregar={agregar}
                 onCambiar={cambiarCantidad}
-                onAbrir={(id) => console.log('abrir detalle', id)}
+                onAbrir={abrirDetalle}
               />
             ))}
           </div>
@@ -179,6 +204,16 @@ export function CatalogoPage() {
         >
           {panel}
         </Capa>
+      )}
+
+      {idDetalle !== null && (
+        <DetalleProducto
+          producto={productoDetalle}
+          cantidad={productoDetalle ? cantidadDe(productoDetalle.id) : 0}
+          onAgregar={agregar}
+          onCambiar={cambiarCantidad}
+          onCerrar={cerrarDetalle}
+        />
       )}
     </div>
   )
