@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useCatalogo, type Producto } from '../catalogo/CatalogoContext'
 
 export interface ItemCotizacion {
@@ -23,6 +23,9 @@ interface Valor extends Datos {
   setNotas: (v: string) => void
   totalItems: number
   cantidadDe: (id: string) => number
+  drawerAbierto: boolean
+  abrirDrawer: () => void
+  cerrarDrawer: () => void
 }
 
 const CLAVE = 'enertek_cotizacion_v1'
@@ -80,6 +83,13 @@ const Contexto = createContext<Valor | null>(null)
 export function CotizacionProvider({ children }: { children: ReactNode }) {
   const { productos, estado } = useCatalogo()
   const [datos, setDatos] = useState<Datos>(leer)
+  const [drawerAbierto, setDrawerAbierto] = useState(false)
+  const totalLineasRef = useRef(datos.items.length)
+  const yaSeAbrioRef = useRef(false)
+
+  useEffect(() => {
+    totalLineasRef.current = datos.items.length
+  }, [datos.items.length])
 
   // Con el catálogo listo, nombre y marca se toman de los datos actuales.
   // Un ítem que ya no esté en el catálogo se conserva tal cual.
@@ -111,7 +121,15 @@ export function CotizacionProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', alCambiar)
   }, [])
 
+  const abrirDrawer = useCallback(() => setDrawerAbierto(true), [])
+  const cerrarDrawer = useCallback(() => setDrawerAbierto(false), [])
+
   const agregar = useCallback((p: Pick<Producto, 'id' | 'nombre' | 'marca'>) => {
+    // El drawer se abre solo la primera vez que la lista pasa de 0 a 1 producto
+    if (totalLineasRef.current === 0 && !yaSeAbrioRef.current) {
+      yaSeAbrioRef.current = true
+      setDrawerAbierto(true)
+    }
     setDatos((d) => {
       const existe = d.items.some((it) => it.id === p.id)
       return {
@@ -156,8 +174,14 @@ export function CotizacionProvider({ children }: { children: ReactNode }) {
       setNotas,
       totalItems,
       cantidadDe: (id) => items.find((it) => it.id === id)?.cantidad ?? 0,
+      drawerAbierto,
+      abrirDrawer,
+      cerrarDrawer,
     }
-  }, [items, nombreCliente, notas, agregar, cambiarCantidad, quitar, vaciar, setNombreCliente, setNotas])
+  }, [
+    items, nombreCliente, notas, agregar, cambiarCantidad, quitar, vaciar,
+    setNombreCliente, setNotas, drawerAbierto, abrirDrawer, cerrarDrawer,
+  ])
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
 }

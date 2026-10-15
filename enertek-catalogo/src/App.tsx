@@ -4,7 +4,7 @@ import { ProductCard } from './components/ProductCard'
 
 export default function App() {
   const { productos, estado, reintentar } = useCatalogo()
-  const { agregar, cambiarCantidad, cantidadDe, totalItems } = useCotizacion()
+  const { agregar, cambiarCantidad, cantidadDe, totalItems, abrirDrawer } = useCotizacion()
 
   if (estado === 'cargando') return <p className="contenedor">Cargando…</p>
   if (estado === 'error')
@@ -17,7 +17,9 @@ export default function App() {
 
   return (
     <main className="contenedor" style={{ paddingTop: 24, paddingBottom: 48 }}>
-      <p className="etiqueta">Cotización ({totalItems})</p>
+      <button type="button" className="btn btn--secundario" onClick={abrirDrawer} style={{ marginBottom: 16 }}>
+        Cotización (<span className={totalItems > 0 ? 'contador contador--activo' : 'contador'}>{totalItems}</span>)
+      </button>
       <div className="grilla">
         {productos.map((p) => (
           <ProductCard
