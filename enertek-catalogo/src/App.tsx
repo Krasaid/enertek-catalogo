@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { useCatalogo, type Producto } from './catalogo/CatalogoContext'
+import { useCatalogo } from './catalogo/CatalogoContext'
+import { useCotizacion } from './cotizacion/CotizacionContext'
 import { ProductCard } from './components/ProductCard'
 
 export default function App() {
   const { productos, estado, reintentar } = useCatalogo()
-  const [cant, setCant] = useState<Record<string, number>>({})
+  const { agregar, cambiarCantidad, cantidadDe, totalItems } = useCotizacion()
 
   if (estado === 'cargando') return <p className="contenedor">Cargando…</p>
   if (estado === 'error')
@@ -17,14 +17,15 @@ export default function App() {
 
   return (
     <main className="contenedor" style={{ paddingTop: 24, paddingBottom: 48 }}>
+      <p className="etiqueta">Cotización ({totalItems})</p>
       <div className="grilla">
         {productos.map((p) => (
           <ProductCard
             key={p.id}
             producto={p}
-            cantidad={cant[p.id] ?? 0}
-            onAgregar={(x: Producto) => setCant((c) => ({ ...c, [x.id]: 1 }))}
-            onCambiar={(id, n) => setCant((c) => ({ ...c, [id]: Math.max(0, n) }))}
+            cantidad={cantidadDe(p.id)}
+            onAgregar={agregar}
+            onCambiar={cambiarCantidad}
             onAbrir={(id) => console.log('abrir detalle', id)}
           />
         ))}
