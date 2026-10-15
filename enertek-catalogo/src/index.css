@@ -284,3 +284,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .barra-cotizacion:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 @media (max-width: 639px) { .principal--con-barra { padding-bottom: 104px; } }
 @media (min-width: 640px) { .barra-cotizacion { display: none; } }
+
+/* Landing: bento de 6 bloques */
+a.chip { display: inline-flex; align-items: center; color: var(--text); text-decoration: none; }
+.bento { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.bloque {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-tile);
+  padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0;
+}
+.bloque__titulo { margin: 0; font-size: clamp(28px, 6vw, 44px); line-height: 1.1; font-weight: 800; }
+.bloque__subtitulo { margin: 0; font-size: 22px; font-weight: 800; }
+.bloque__texto { margin: 0; color: var(--muted); max-width: 52ch; }
+.bloque__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { text-decoration: none; }
+a.btn--secundario, a.btn--oscuro { text-decoration: none; }
+a.btn--oscuro { color: #fff; }
+.bento__destacado { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.bento__etiqueta { padding-left: 4px; }
+.bento__destacado .tarjeta { flex: 1; border-radius: var(--r-tile); }
+.chips-fila { display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
+.confianza { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100%; font-weight: 800; }
+.confianza li { border: 1px solid var(--line); border-radius: var(--r-btn); padding: 12px 14px; }
+@media (min-width: 640px) {
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .bento__mensaje, .bento__categorias, .bento__marcas, .bento__confianza { grid-column: 1 / -1; }
+  .chips-fila { flex-wrap: wrap; overflow: visible; }
+  .confianza { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1024px) {
+  .bento { grid-template-columns: repeat(12, 1fr); }
+  .bento__mensaje { grid-column: 1 / 8; grid-row: 1; }
+  .bento__destacado { grid-column: 8 / 13; grid-row: 1 / 3; }
+  .bento__categorias { grid-column: 1 / 8; grid-row: 2; }
+  .bento__cotizacion { grid-column: 1 / 6; }
+  .bento__marcas { grid-column: 6 / 13; }
+  .bento__confianza { grid-column: 1 / -1; }
+  .bento--sin-destacado .bento__mensaje, .bento--sin-destacado .bento__categorias { grid-column: 1 / -1; grid-row: auto; }
+}
