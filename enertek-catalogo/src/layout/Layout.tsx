@@ -8,6 +8,11 @@ const TITULOS: Record<string, string> = {
   '/catalogo': 'Catálogo · Enertek',
 }
 
+const DESCRIPCIONES: Record<string, string> = {
+  '/': 'Catálogo de productos Enertek: cargadores, cables, audio, iluminación y más. Arma tu lista y recibe tu cotización por WhatsApp.',
+  '/catalogo': 'Busca y filtra los productos de Enertek por categoría, marca y conector. Agrégalos a tu cotización y envíala por WhatsApp.',
+}
+
 export function Layout() {
   const { totalItems, abrirDrawer, drawerAbierto } = useCotizacion()
   const { pathname, hash } = useLocation()
@@ -16,6 +21,8 @@ export function Layout() {
   // Scroll arriba al cambiar de ruta (o al ancla si hay #hash) y título por ruta
   useEffect(() => {
     document.title = TITULOS[pathname] ?? 'No encontrado · Enertek'
+    const descripcion = DESCRIPCIONES[pathname] ?? DESCRIPCIONES['/']
+    document.querySelector('meta[name="description"]')?.setAttribute('content', descripcion)
     const destino = hash ? document.getElementById(hash.slice(1)) : null
     if (destino) destino.scrollIntoView()
     else window.scrollTo(0, 0)
