@@ -70,7 +70,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tarjeta__media img { width: 100%; height: 100%; object-fit: cover; }
 .tarjeta__vacio {
   position: absolute; inset: 0; display: grid; place-items: center;
-  font-weight: 800; letter-spacing: .2em; color: var(--line);
+  font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--line); padding: 16px; text-align: center;
 }
 .tarjeta__media .badge { position: absolute; top: 12px; left: 12px; }
 .tarjeta__cuerpo { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
@@ -174,3 +174,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .contador--activo-claro { color: #FF8A80; }
 .principal { padding-top: 24px; padding-bottom: 48px; }
 .pie-sitio { border-top: 1px solid var(--line); }
+
+/* Catálogo */
+.catalogo { display: flex; flex-direction: column; gap: 16px; }
+.catalogo__barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.catalogo__conteo { margin: 0; color: var(--muted); font-weight: 700; }
+.catalogo__mas { display: flex; justify-content: center; padding-top: 8px; }
+.buscador { position: relative; flex: 1 1 260px; }
+.buscador__campo {
+  width: 100%; min-height: 44px; padding: 0 44px 0 14px; font: inherit; color: inherit;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-btn);
+}
+.buscador__campo::-webkit-search-cancel-button { display: none; }
+.buscador__borrar {
+  position: absolute; right: 0; top: 0; width: 44px; height: 44px; border: 0;
+  background: transparent; font-size: 22px; line-height: 1;
+}

@@ -23,7 +23,7 @@ export function ProductCard({ producto: p, cantidad, onAgregar, onCambiar, onAbr
         {p.imagen ? (
           <img src={p.imagen} alt={p.nombre} loading="lazy" width={400} height={400} />
         ) : (
-          <span className="tarjeta__vacio">ENERTEK</span>
+          <span className="tarjeta__vacio">{p.marca || p.categoria}</span>
         )}
         {p.destacado && <Badge>Destacado</Badge>}
       </button>
