@@ -107,6 +107,7 @@ export function CatalogoPage() {
 
   return (
     <div className="catalogo">
+      <h1 className="solo-lectores">Catálogo de productos</h1>
       <div className="catalogo__barra">
         <CajaBusqueda key={reinicio} inicial={filtros.q} onBuscar={setQ} />
         <p className="catalogo__conteo" aria-live="polite">{textoConteo}</p>

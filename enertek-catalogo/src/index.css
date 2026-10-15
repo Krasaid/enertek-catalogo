@@ -6,6 +6,7 @@
   --line: #E3E3E0;
   --red: #D32F2F;
   --red-soft: #FBEAEA;
+  --red-texto: #B71C1C; /* rojo para texto pequeño sobre --red-soft (contraste AA) */
 
   --r-tile: 24px;
   --r-card: 20px;
@@ -42,7 +43,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .badge {
   display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
   font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-  background: var(--red-soft); color: var(--red);
+  background: var(--red-soft); color: var(--red-texto);
 }
 
 .stepper {
@@ -332,3 +333,9 @@ a.btn--oscuro { color: #fff; }
 .pagina-error { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 520px; }
 .pagina-error h1 { margin: 0; }
 .pagina-error p { margin: 0; color: var(--muted); }
+
+/* Saltar al contenido (solo visible con foco de teclado) */
+.saltar { position: absolute; left: 8px; top: -64px; z-index: 200; background: var(--text); color: #fff; padding: 0 16px; min-height: 44px; display: inline-flex; align-items: center; border-radius: var(--r-btn); font-weight: 700; text-decoration: none; }
+.saltar:focus { top: 8px; }
+
+#contenido:focus { outline: none; }

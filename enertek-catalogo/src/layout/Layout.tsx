@@ -41,6 +41,7 @@ export function Layout() {
 
   return (
     <>
+      <a href="#contenido" className="saltar">Saltar al contenido</a>
       <header className="cabecera">
         <div className="contenedor cabecera__fila">
           <Link to="/" className="cabecera__logo" onClick={cerrarMenu}>ENERTEK</Link>
@@ -81,7 +82,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main className={`contenedor principal${hayBarra ? ' principal--con-barra' : ''}`}>
+      <main id="contenido" tabIndex={-1} className={`contenedor principal${hayBarra ? ' principal--con-barra' : ''}`}>
         <Outlet />
       </main>
 
