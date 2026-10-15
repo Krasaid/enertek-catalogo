@@ -28,13 +28,13 @@ export function LandingPage() {
   return (
     <>
     <div className={`bento${destacado ? '' : ' bento--sin-destacado'}`}>
-      <section className="bloque bento__mensaje" aria-labelledby="titulo-inicio">
+      <section className="bloque bloque--ink bento__mensaje" aria-labelledby="titulo-inicio">
         <span className="etiqueta">01 · Mensaje</span>
         <h1 id="titulo-inicio" className="bloque__titulo">Catálogo de productos Enertek</h1>
         <p className="bloque__texto">Cargadores, cables, audio y más. Arma tu lista y recibe tu cotización por WhatsApp.</p>
         <div className="bloque__acciones">
-          <button type="button" className="btn btn--oscuro" onClick={cotizarPorWhatsApp}>Cotizar por WhatsApp</button>
-          <Link to="/catalogo" className="btn btn--secundario">Ver catálogo</Link>
+          <button type="button" className="btn btn--primario" onClick={cotizarPorWhatsApp}>Cotizar por WhatsApp</button>
+          <Link to="/catalogo" className="btn btn--contorno-claro">Ver catálogo</Link>
         </div>
         {estado !== 'cargando' && productos.length > 0 && (
           <p className="etiqueta">
@@ -70,14 +70,14 @@ export function LandingPage() {
         </section>
       )}
 
-      <section className="bloque bento__cotizacion" aria-labelledby="titulo-cotizacion">
+      <section className="bloque bloque--rojo bento__cotizacion" aria-labelledby="titulo-cotizacion">
         <span className="etiqueta">04 · Cotización</span>
         <h2 id="titulo-cotizacion" className="bloque__subtitulo">Tu lista, sin vueltas</h2>
         <p className="bloque__texto">Agrega los productos que necesitas y envía la lista completa por WhatsApp.</p>
         <button type="button" className="btn btn--oscuro" onClick={abrirDrawer}>Armar cotización</button>
       </section>
 
-      <section id="marcas" className="bloque bento__marcas" aria-labelledby="titulo-marcas">
+      <section id="marcas" className="bloque bloque--ink bento__marcas" aria-labelledby="titulo-marcas">
         <span className="etiqueta">05 · Marcas</span>
         <h2 id="titulo-marcas" className="bloque__subtitulo">Marcas</h2>
         <div className="filtros__chips">
