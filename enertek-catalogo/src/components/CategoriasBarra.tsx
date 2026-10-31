@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { useCatalogo } from '../catalogo/CatalogoContext'
 import { CATEGORIAS, conteoPorCategoria } from '../catalogo/derivados'
 import { useFiltrosCatalogo } from '../hooks/useFiltrosCatalogo'
@@ -22,11 +23,16 @@ function Icono({ slug }: { slug: string }) {
   )
 }
 
-/**
- * Accesos por categoría (solo las que tienen productos) con "Todos". Es el único lugar donde se elige
- * la categoría: filtra el catálogo y lleva a los resultados.
- */
-export function CategoriasBarra({ irAlCatalogo = true }: { irAlCatalogo?: boolean }) {
+interface Props {
+  /**
+   * `enlaces` (inicio): cada categoría abre /catalogo ya filtrada.
+   * `filtro` (/catalogo): cada categoría filtra el catálogo de la propia página.
+   */
+  modo?: 'enlaces' | 'filtro'
+}
+
+/** Accesos por categoría (solo las que tienen productos) con "Todos". */
+export function CategoriasBarra({ modo = 'filtro' }: Props) {
   const { productos } = useCatalogo()
   const { filtros, setCategorias } = useFiltrosCatalogo()
   const conteo = useMemo(() => conteoPorCategoria(productos), [productos])
@@ -36,7 +42,7 @@ export function CategoriasBarra({ irAlCatalogo = true }: { irAlCatalogo?: boolea
 
   const elegir = (slugs: string[]) => {
     setCategorias(slugs)
-    if (irAlCatalogo) desplazarA('catalogo')
+    desplazarA('catalogo')
   }
   const sinCategoria = filtros.categorias.length === 0
 
@@ -44,21 +50,40 @@ export function CategoriasBarra({ irAlCatalogo = true }: { irAlCatalogo?: boolea
     <section id="categorias" className="categorias" aria-labelledby="titulo-categorias">
       <h2 id="titulo-categorias" className="seccion__titulo">Categorías</h2>
       <div className="categorias__lista">
-        <button type="button" className={`cat${sinCategoria ? ' cat--activa' : ''}`} aria-pressed={sinCategoria} onClick={() => elegir([])}>
-          <Icono slug="todos" />
-          <span className="cat__nombre">Todos</span>
-          <span className="cat__conteo">{productos.length}</span>
-        </button>
-        {disponibles.map((c) => {
-          const activa = filtros.categorias.includes(c.slug)
-          return (
-            <button key={c.slug} type="button" className={`cat${activa ? ' cat--activa' : ''}`} aria-pressed={activa} onClick={() => elegir([c.slug])}>
-              <Icono slug={c.slug} />
-              <span className="cat__nombre">{c.nombre}</span>
-              <span className="cat__conteo">{conteo[c.slug]}</span>
+        {modo === 'enlaces' ? (
+          <>
+            <Link to="/catalogo" className="cat">
+              <Icono slug="todos" />
+              <span className="cat__nombre">Todos</span>
+              <span className="cat__conteo">{productos.length}</span>
+            </Link>
+            {disponibles.map((c) => (
+              <Link key={c.slug} to={{ pathname: '/catalogo', search: `?categoria=${c.slug}` }} className="cat">
+                <Icono slug={c.slug} />
+                <span className="cat__nombre">{c.nombre}</span>
+                <span className="cat__conteo">{conteo[c.slug]}</span>
+              </Link>
+            ))}
+          </>
+        ) : (
+          <>
+            <button type="button" className={`cat${sinCategoria ? ' cat--activa' : ''}`} aria-pressed={sinCategoria} onClick={() => elegir([])}>
+              <Icono slug="todos" />
+              <span className="cat__nombre">Todos</span>
+              <span className="cat__conteo">{productos.length}</span>
             </button>
-          )
-        })}
+            {disponibles.map((c) => {
+              const activa = filtros.categorias.includes(c.slug)
+              return (
+                <button key={c.slug} type="button" className={`cat${activa ? ' cat--activa' : ''}`} aria-pressed={activa} onClick={() => elegir([c.slug])}>
+                  <Icono slug={c.slug} />
+                  <span className="cat__nombre">{c.nombre}</span>
+                  <span className="cat__conteo">{conteo[c.slug]}</span>
+                </button>
+              )
+            })}
+          </>
+        )}
       </div>
     </section>
   )
