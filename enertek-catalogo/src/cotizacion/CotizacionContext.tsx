@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useCatalogo, type Producto } from '../catalogo/CatalogoContext'
+import { marcaVerificada } from '../catalogo/derivados'
 
 export interface ItemCotizacion {
   id: string
@@ -15,7 +16,7 @@ interface Datos {
 }
 
 interface Valor extends Datos {
-  agregar: (p: Pick<Producto, 'id' | 'nombre' | 'marca'>) => void
+  agregar: (p: Pick<Producto, 'id' | 'nombre' | 'marca'>, cantidad?: number) => void
   cambiarCantidad: (id: string, n: number) => void
   quitar: (id: string) => void
   vaciar: () => void
@@ -26,6 +27,9 @@ interface Valor extends Datos {
   drawerAbierto: boolean
   abrirDrawer: () => void
   cerrarDrawer: () => void
+  aviso: { id: number; nombre: string; productoId: string; cantidadAnterior: number } | null
+  cerrarAviso: () => void
+  deshacerAgregado: () => void
 }
 
 const CLAVE = 'enertek_cotizacion_v1'
@@ -41,7 +45,8 @@ function itemValido(x: unknown): ItemCotizacion | null {
   if (typeof o.id !== 'string' || o.id === '') return null
   if (typeof o.cantidad !== 'number' || !Number.isFinite(o.cantidad) || o.cantidad < 1) return null
   if (typeof o.nombre !== 'string' || typeof o.marca !== 'string') return null
-  return { id: o.id, cantidad: limitar(o.cantidad), nombre: o.nombre, marca: o.marca }
+  // Las listas guardadas antes pueden traer una familia de dispositivos (p. ej. "iPhone") como marca
+  return { id: o.id, cantidad: limitar(o.cantidad), nombre: o.nombre, marca: marcaVerificada(o.marca) }
 }
 
 function parsear(raw: string | null): Datos {
@@ -84,12 +89,7 @@ export function CotizacionProvider({ children }: { children: ReactNode }) {
   const { productos, estado } = useCatalogo()
   const [datos, setDatos] = useState<Datos>(leer)
   const [drawerAbierto, setDrawerAbierto] = useState(false)
-  const totalLineasRef = useRef(datos.items.length)
-  const yaSeAbrioRef = useRef(false)
-
-  useEffect(() => {
-    totalLineasRef.current = datos.items.length
-  }, [datos.items.length])
+  const [aviso, setAviso] = useState<Valor['aviso']>(null)
 
   // Con el catálogo listo, nombre y marca se toman de los datos actuales.
   // Un ítem que ya no esté en el catálogo se conserva tal cual.
@@ -124,22 +124,31 @@ export function CotizacionProvider({ children }: { children: ReactNode }) {
   const abrirDrawer = useCallback(() => setDrawerAbierto(true), [])
   const cerrarDrawer = useCallback(() => setDrawerAbierto(false), [])
 
-  const agregar = useCallback((p: Pick<Producto, 'id' | 'nombre' | 'marca'>) => {
-    // El drawer se abre solo la primera vez que la lista pasa de 0 a 1 producto
-    if (totalLineasRef.current === 0 && !yaSeAbrioRef.current) {
-      yaSeAbrioRef.current = true
-      setDrawerAbierto(true)
-    }
+  const agregar = useCallback((p: Pick<Producto, 'id' | 'nombre' | 'marca'>, cantidad = 1) => {
+    const cantidadAnterior = datos.items.find((it) => it.id === p.id)?.cantidad ?? 0
+    setAviso({ id: Date.now(), nombre: p.nombre, productoId: p.id, cantidadAnterior })
     setDatos((d) => {
       const existe = d.items.some((it) => it.id === p.id)
       return {
         ...d,
         items: existe
-          ? d.items.map((it) => (it.id === p.id ? { ...it, cantidad: limitar(it.cantidad + 1) } : it))
-          : [...d.items, { id: p.id, cantidad: 1, nombre: p.nombre, marca: p.marca }],
+          ? d.items.map((it) => (it.id === p.id ? { ...it, cantidad: limitar(it.cantidad + cantidad) } : it))
+          : [...d.items, { id: p.id, cantidad: limitar(cantidad), nombre: p.nombre, marca: p.marca }],
       }
     })
-  }, [])
+  }, [datos.items])
+
+  const cerrarAviso = useCallback(() => setAviso(null), [])
+  const deshacerAgregado = useCallback(() => {
+    if (!aviso) return
+    setDatos((d) => ({
+      ...d,
+      items: aviso.cantidadAnterior === 0
+        ? d.items.filter((it) => it.id !== aviso.productoId)
+        : d.items.map((it) => it.id === aviso.productoId ? { ...it, cantidad: aviso.cantidadAnterior } : it),
+    }))
+    setAviso(null)
+  }, [aviso])
 
   const cambiarCantidad = useCallback((id: string, n: number) => {
     if (Number.isNaN(n)) return
@@ -177,10 +186,13 @@ export function CotizacionProvider({ children }: { children: ReactNode }) {
       drawerAbierto,
       abrirDrawer,
       cerrarDrawer,
+      aviso,
+      cerrarAviso,
+      deshacerAgregado,
     }
   }, [
     items, nombreCliente, notas, agregar, cambiarCantidad, quitar, vaciar,
-    setNombreCliente, setNotas, drawerAbierto, abrirDrawer, cerrarDrawer,
+    setNombreCliente, setNotas, drawerAbierto, abrirDrawer, cerrarDrawer, aviso, cerrarAviso, deshacerAgregado,
   ])
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
