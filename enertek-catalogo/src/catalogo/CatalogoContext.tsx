@@ -1,17 +1,22 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { collection, getDocs, query, where } from 'firebase/firestore/lite'
 import { db } from '../firebase'
+import { marcaVerificada } from './derivados'
 
 export interface Producto {
   id: string
   nombre: string
   busqueda: string
   categoria: string
+  /** Solo el fabricante verificado; '' si el dato no lo identifica (p. ej. trae "iPhone"). */
   marca: string
   conectores: string[]
+  /** Solo lo que declara el dato `compatibilidad`; nunca se deduce de la marca ni del nombre. */
+  compatibilidad: string[]
   imagen: string
   imagenes: string[]
-  disponibilidad: 'disponible' | 'agotado'
+  descripcion?: string
+  disponibilidad?: 'disponible' | 'agotado' | 'pocas_unidades'
   destacado: boolean
   orden: number
   actualizado: number
@@ -27,8 +32,13 @@ interface Valor {
   reintentar: () => void
 }
 
-const CLAVE_CACHE = 'enertek_catalogo_v1'
+const CLAVE_CACHE = 'enertek_catalogo_v2'
 const TTL_MS = 10 * 60 * 1000
+
+function listaDeTextos(valor: unknown): string[] {
+  const lista = Array.isArray(valor) ? valor : typeof valor === 'string' ? [valor] : []
+  return lista.filter((x): x is string => typeof x === 'string').map((x) => x.trim()).filter(Boolean)
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function normalizar(id: string, d: Record<string, any>): Producto {
@@ -39,11 +49,13 @@ function normalizar(id: string, d: Record<string, any>): Producto {
     nombre: d.nombre ?? '',
     busqueda: d.busqueda ?? '',
     categoria: d.categoria ?? '',
-    marca: d.marca ?? '',
+    marca: marcaVerificada(d.marca),
     conectores: Array.isArray(d.conectores) ? d.conectores : [],
+    compatibilidad: listaDeTextos(d.compatibilidad),
     imagen: imagenes[0] ?? '',
     imagenes,
-    disponibilidad: d.disponibilidad === 'disponible' ? 'disponible' : 'agotado',
+    descripcion: typeof d.descripcion === 'string' ? d.descripcion.trim() : undefined,
+    disponibilidad: ['disponible', 'agotado', 'pocas_unidades'].includes(d.disponibilidad) ? d.disponibilidad : undefined,
     destacado: d.destacado === true,
     orden: typeof d.orden === 'number' ? d.orden : 0,
     actualizado: d.actualizado?.toMillis?.() ?? 0,
@@ -52,7 +64,8 @@ function normalizar(id: string, d: Record<string, any>): Producto {
 
 function ordenar(lista: Producto[]): Producto[] {
   return [...lista].sort((a, b) => {
-    if (a.disponibilidad !== b.disponibilidad) return a.disponibilidad === 'disponible' ? -1 : 1
+    const rango = (p: Producto) => p.disponibilidad === 'agotado' ? 2 : p.disponibilidad === 'pocas_unidades' ? 1 : 0
+    if (rango(a) !== rango(b)) return rango(a) - rango(b)
     if (a.orden !== b.orden) return a.orden - b.orden
     return a.nombre.localeCompare(b.nombre, 'es')
   })

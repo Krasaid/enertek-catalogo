@@ -31,6 +31,28 @@ export function normalizar(texto: string): string {
     .trim()
 }
 
+/** Familias o tipos de dispositivo: nombran para qué equipo es un accesorio, no quién lo fabricó. */
+const FAMILIAS_DISPOSITIVO = [
+  'iphone', 'ipad', 'ipod', 'macbook', 'airpods', 'apple watch',
+  'android', 'celular', 'smartphone', 'tablet', 'laptop',
+]
+
+/** "iPhone" o "iPhone 14 Pro" son una familia de dispositivos; "Apple" o "Tike" no. */
+export function esFamiliaDispositivo(valor: string): boolean {
+  const n = normalizar(valor)
+  return FAMILIAS_DISPOSITIVO.some((f) => n === f || n.startsWith(`${f} `))
+}
+
+/**
+ * Marca solo cuando identifica al fabricante. Si el dato trae una familia de dispositivos o está vacío
+ * devuelve '' (sin marca): no se reemplaza por otra ni se supone que el accesorio sea original.
+ */
+export function marcaVerificada(valor: unknown): string {
+  if (typeof valor !== 'string') return ''
+  const limpia = valor.trim()
+  return limpia && !esFamiliaDispositivo(limpia) ? limpia : ''
+}
+
 /** Cuenta valores agrupando sin importar mayúsculas ni tildes; muestra la primera grafía vista. */
 function contar(valores: string[]): ConConteo[] {
   const grupos = new Map<string, ConConteo>()
@@ -71,7 +93,28 @@ export function imagenesDe(p: Pick<Producto, 'imagen' | 'imagenes'>): string[] {
 
 /** Primer producto destacado y disponible, o null. */
 export function destacadoPrincipal(productos: Producto[]): Producto | null {
-  return productos.find((p) => p.destacado && p.disponibilidad === 'disponible') ?? null
+  return productos.find((p) => p.destacado && p.disponibilidad !== 'agotado') ?? null
+}
+
+/** Productos que muestra la landing. */
+export const MAX_PREVIA = 8
+
+/**
+ * Vista previa de la landing: solo productos disponibles, los destacados primero y el resto después,
+ * sin repetir ninguno y sin rellenar si hay menos de `max`.
+ */
+export function productosParaPrevia(productos: Producto[], max: number = MAX_PREVIA): Producto[] {
+  const disponibles = productos.filter((p) => p.disponibilidad !== 'agotado')
+  const orden = [...disponibles.filter((p) => p.destacado), ...disponibles.filter((p) => !p.destacado)]
+  const vistos = new Set<string>()
+  const previa: Producto[] = []
+  for (const p of orden) {
+    if (vistos.has(p.id)) continue
+    vistos.add(p.id)
+    previa.push(p)
+    if (previa.length === max) break
+  }
+  return previa
 }
 
 /** Categoría por slug (para la URL), o undefined. */
