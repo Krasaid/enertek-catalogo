@@ -81,7 +81,13 @@ export function DetalleProducto({ producto: p, cantidad, onAgregar, onCambiar, o
           <dl className="detalle__lista">
             <div><dt className="etiqueta">Categoría</dt><dd>{p.categoria}</dd></div>
             {p.conectores.length > 0 && (
-              <div><dt className="etiqueta">Conectores</dt><dd>{p.conectores.join(', ')}</dd></div>
+              <div>
+                <dt className="etiqueta">{p.conectores.length > 1 ? 'Conectores' : 'Conector'}</dt>
+                <dd>{p.conectores.join(', ')}</dd>
+              </div>
+            )}
+            {p.compatibilidad.length > 0 && (
+              <div><dt className="etiqueta">Compatibilidad</dt><dd>{p.compatibilidad.join(', ')}</dd></div>
             )}
             <div><dt className="etiqueta">Código</dt><dd>{p.id}</dd></div>
             <div>
