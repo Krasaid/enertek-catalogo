@@ -1,0 +1,17 @@
+name = "enertek-catalogo-api"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "enertek-catalogo"
+
+[vars]
+# UIDs de Firebase Auth de los administradores, separados por coma
+ADMIN_UIDS = "5qmGxFRF0DfbAuXaWI8JZnG9sC92"
+# URL publica del bucket (sin / al final). Se obtiene en el paso 6
+PUBLIC_BASE_URL = "https://pub-57fccd98f596467aa4642802b7f42e52.r2.dev"
+
+[observability]
+enabled = true
