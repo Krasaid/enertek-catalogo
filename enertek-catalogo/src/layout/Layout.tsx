@@ -5,21 +5,44 @@ import { conteoPorCategoria } from '../catalogo/derivados'
 import { EnlaceSeccion } from '../components/EnlaceSeccion'
 import { HeaderSearch } from '../components/HeaderSearch'
 import { reiniciarScrollGuardado } from '../components/pilaCapas'
-import { HORARIO, UBICACION, WHATSAPP_REAL, WHATSAPP_VISIBLE } from '../config'
+import { HORARIO, SITIO_URL, UBICACION, WHATSAPP_REAL, WHATSAPP_VISIBLE } from '../config'
 import { puntos } from '../config/ubicaciones'
 import { useCotizacion } from '../cotizacion/CotizacionContext'
 import { urlChatVacio } from '../cotizacion/mensaje'
 import { useCabeceraBuscador } from '../hooks/useCabeceraBuscador'
 import { desplazarA } from '../lib/scroll'
 
-const TITULOS: Record<string, string> = {
-  '/': 'Enertek · Catálogo de productos',
-  '/catalogo': 'Catálogo · Enertek',
+interface SeoRuta {
+  titulo: string
+  descripcion: string
+  ruta: string
+  indexable?: boolean
 }
 
-const DESCRIPCIONES: Record<string, string> = {
-  '/': 'Catálogo de productos Enertek: cargadores, cables, audio, iluminación y más. Arma tu lista y recibe tu cotización por WhatsApp.',
-  '/catalogo': 'Busca y filtra los productos de Enertek por categoría y marca. Agrégalos a tu cotización y envíala por WhatsApp.',
+const SEO: Record<string, SeoRuta> = {
+  '/': {
+    titulo: 'Enertek · Catálogo de productos',
+    descripcion:
+      'Catálogo de productos Enertek: cargadores, cables, audio, iluminación y más. Arma tu lista y recibe tu cotización por WhatsApp.',
+    ruta: '/',
+  },
+  '/catalogo': {
+    titulo: 'Catálogo · Enertek',
+    descripcion:
+      'Busca y filtra los productos de Enertek por categoría y marca. Agrégalos a tu cotización y envíala por WhatsApp.',
+    ruta: '/catalogo',
+  },
+}
+
+const SEO_DEFECTO: SeoRuta = {
+  titulo: 'No encontrado · Enertek',
+  descripcion: 'No encontramos esa página en Enertek. Explora el catálogo de productos.',
+  ruta: '/',
+  indexable: false,
+}
+
+const fijarContenido = (selector: string, contenido: string) => {
+  document.querySelector(selector)?.setAttribute('content', contenido)
 }
 
 export function Layout() {
@@ -35,12 +58,22 @@ export function Layout() {
   const hayCategorias = useMemo(() => Object.keys(conteoPorCategoria(productos)).length > 0, [productos])
   const hayContacto = Boolean(HORARIO || UBICACION || WHATSAPP_REAL)
 
-  // Scroll arriba al cambiar de ruta (o al ancla si hay #hash) y título por ruta
+  // Scroll arriba al cambiar de ruta (o al ancla si hay #hash) y metadatos SEO por ruta
   useEffect(() => {
     if (!pathname.startsWith('/producto/')) {
-      document.title = TITULOS[pathname] ?? 'No encontrado · Enertek'
-      const descripcion = DESCRIPCIONES[pathname] ?? DESCRIPCIONES['/']
-      document.querySelector('meta[name="description"]')?.setAttribute('content', descripcion)
+      // La ficha de producto fija sus propios metadatos; aquí se cubren el resto de rutas
+      const seo = SEO[pathname] ?? SEO_DEFECTO
+      const url = `${SITIO_URL}${seo.ruta}`
+
+      document.title = seo.titulo
+      fijarContenido('meta[name="description"]', seo.descripcion)
+      fijarContenido('meta[name="robots"]', seo.indexable === false ? 'noindex, follow' : 'index, follow')
+      fijarContenido('meta[property="og:title"]', seo.titulo)
+      fijarContenido('meta[property="og:description"]', seo.descripcion)
+      fijarContenido('meta[property="og:url"]', url)
+      fijarContenido('meta[name="twitter:title"]', seo.titulo)
+      fijarContenido('meta[name="twitter:description"]', seo.descripcion)
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
     }
     const id = hash.slice(1)
     if (id && document.getElementById(id)) desplazarA(id)

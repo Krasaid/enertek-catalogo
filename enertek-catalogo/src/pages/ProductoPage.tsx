@@ -7,10 +7,27 @@ import { Badge } from '../components/Badge'
 import { useCotizacion } from '../cotizacion/CotizacionContext'
 import { urlWhatsApp } from '../cotizacion/mensaje'
 
-function actualizarMetadatos(nombre?: string, marca?: string, descripcion?: string) {
-  document.title = nombre ? `${nombre} · Enertek` : 'Producto · Enertek'
-  document.querySelector('meta[name="description"]')?.setAttribute('content',
-    nombre ? (descripcion || `${nombre}${marca ? ` de ${marca}` : ''}. Consulta este producto en Enertek.`) : 'Consulta los productos de Enertek.')
+function actualizarMetadatos(nombre?: string, marca?: string, descripcion?: string, encontrado = true) {
+  const titulo = !encontrado
+    ? 'Producto no encontrado · Enertek'
+    : nombre ? `${nombre} · Enertek` : 'Producto · Enertek'
+  const resumen = nombre
+    ? (descripcion || `${nombre}${marca ? ` de ${marca}` : ''}. Consulta este producto en Enertek.`)
+    : 'Consulta los productos de Enertek.'
+  const url = `${window.location.origin}${window.location.pathname}`
+  const fijar = (selector: string, contenido: string) => {
+    document.querySelector(selector)?.setAttribute('content', contenido)
+  }
+
+  document.title = titulo
+  fijar('meta[name="description"]', resumen)
+  fijar('meta[name="robots"]', encontrado ? 'index, follow' : 'noindex, follow')
+  fijar('meta[property="og:title"]', titulo)
+  fijar('meta[property="og:description"]', resumen)
+  fijar('meta[property="og:url"]', url)
+  fijar('meta[name="twitter:title"]', titulo)
+  fijar('meta[name="twitter:description"]', resumen)
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
 }
 
 export function ProductoPage() {
@@ -25,8 +42,8 @@ export function ProductoPage() {
   const relacionados = p ? productos.filter((item) => item.id !== p.id && item.categoria === p.categoria).slice(0, 4) : []
 
   useEffect(() => {
-    actualizarMetadatos(p?.nombre, p?.marca, p?.descripcion)
-  }, [p?.nombre, p?.marca, p?.descripcion])
+    actualizarMetadatos(p?.nombre, p?.marca, p?.descripcion, Boolean(p))
+  }, [p])
   useEffect(() => {
     if (!aviso) return
     const timer = window.setTimeout(() => setAviso(''), 3000)
